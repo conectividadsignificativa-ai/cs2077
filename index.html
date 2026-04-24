@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Colombia 2077: Corresponsabilidad Digital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0a0f1e 0%, #0c1222 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', 'Share Tech Mono', 'Fira Code', monospace;
+            padding: 20px;
+        }
+
+        /* Contenedor principal estilo retrofuturista */
+        .game-container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(8, 12, 25, 0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2), inset 0 0 10px rgba(0, 255, 255, 0.1);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        /* pantalla narrativa central */
+        .narrative-area {
+            background: rgba(0, 0, 0, 0.65);
+            border-radius: 1.5rem;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            border-left: 6px solid #0ff;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            min-height: 220px;
+            backdrop-filter: blur(4px);
+        }
+
+        .story-text {
+            color: #e0f2fe;
+            font-size: 1.3rem;
+            line-height: 1.5;
+            text-shadow: 0 0 3px #0ff;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .voice-sign {
+            font-size: 0.8rem;
+            color: #4cffd4;
+            margin-top: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            border-top: 1px dashed #2c5f6e;
+            padding-top: 12px;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1.2rem;
+            background: #0ff;
+            vertical-align: middle;
+            margin-left: 4px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* área de decisiones UI */
+        .choices-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1.8rem 0;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #101a2c, #030811);
+            border: 1.5px solid #2affdf;
+            color: #b3f5ff;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1rem;
+            padding: 12px 24px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(8px);
+            letter-spacing: 1px;
+            box-shadow: 0 0 5px cyan;
+        }
+
+        .choice-btn:hover {
+            background: #1f3b4c;
+            color: white;
+            transform: scale(1.02);
+            border-color: #ff66cc;
+            box-shadow: 0 0 12px #ff66cc;
+        }
+
+        /* zona de elementos flotantes para nivel 2 */
+        .floating-elements {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2rem;
+            margin: 2rem 0;
+        }
+
+        .skill-chip, .value-chip {
+            background: radial-gradient(circle at 30% 10%, #1e2a3a, #030c1a);
+            border-radius: 80px;
+            padding: 12px 28px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #bef2ff;
+            border: 1px solid #44ddff;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+            font-family: monospace;
+            box-shadow: 0 0 6px cyan;
+        }
+
+        .skill-chip.selected, .value-chip.selected {
+            background: #2b59a0;
+            border: 2px solid gold;
+            color: white;
+            box-shadow: 0 0 18px gold;
+            transform: scale(1.02);
+        }
+
+        .section-title {
+            color: #ffbb77;
+            text-align: center;
+            font-size: 1.6rem;
+            margin: 0.5rem 0;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .consequence-panel {
+            background: #07111ee0;
+            margin: 20px 0;
+            padding: 14px;
+            border-radius: 24px;
+            text-align: center;
+            font-size: 1rem;
+            color: #ffd966;
+            font-weight: bold;
+            border-left: 4px solid #ffaa44;
+        }
+
+        .reset-btn {
+            background: none;
+            border: 1px solid #ff6680;
+            color: #ff99aa;
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        .reset-btn:hover {
+            background: #ff3366;
+            color: black;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.7rem;
+            color: #4e7a8f;
+        }
+
+        @media (max-width: 650px) {
+            .story-text { font-size: 1rem; }
+            .choice-btn { padding: 8px 16px; font-size: 0.8rem; }
+            .skill-chip { padding: 6px 18px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameRoot">
+    <!-- área narrativa + voz -->
+    <div class="narrative-area" id="narrativeBox">
+        <div class="story-text" id="storyText">Cargando interfaz neural... Colombia 2077.</div>
+        <div class="voice-sign">🔊 GUÍA: <span id="voiceLine">Inicializando sistema de corresponsabilidad digital...</span><span class="typing-cursor"></span></div>
+    </div>
+    <!-- dinámicos: elementos de decisión o flotantes -->
+    <div id="dynamicContent"></div>
+    <!-- consecuencias / noticias -->
+    <div id="consequencesArea" class="consequence-panel" style="display: none;"></div>
+    <!-- reset -->
+    <div style="display: flex; justify-content: flex-end;">
+        <button class="reset-btn" id="resetGameBtn">⟳ REINICIAR CRONOLOGÍA</button>
+    </div>
+    <footer>⚡ CORRESPONSABILIDAD DIGITAL | BASADO EN HECHOS REALES - COLOMBIA 2077</footer>
+</div>
+
+<script>
+    // ---------- ÁRBOL DE DECISIÓN Y ESTADO ----------
+    // Variables persistentes
+    let gameState = {
+        level: 1,            // 1 = Jaque a la disrupción (4 escenas), 2 = Futuros posibles
+        sceneIdx: 0,         // dentro del nivel 1: 0:rol, 1:shock, 2:acción, 3:interacción directa (según storyboard)
+        selectedRole: null,
+        crisisReaction: null,
+        finalDecisionN1: null,   // colaborar / protegerse / no hacer nada
+        // habilidades y valores elegidos nivel2
+        habilidades: [],
+        valores: [],
+        ended: false
+    };
+
+    // Datos de escenas nivel 1 (estructura de 4 momentos)
+    const scenesLevel1 = [
+        { // escena 0: Asignación de rol
+          title: "ESCENA 1 · ASIGNACIÓN DE ROL",
+          narrative: "Tu rol define cómo ves el futuro… pero no lo determina. Ubicas en tu entorno señales de tensión tecnológica. ¿Qué papel ocupas en este ecosistema digital colombiano?",
+          voice: "Observa tu entorno: ¿Eres quien conecta, quien regula, quien crea o quien aprende? Elige tu perfil.",
+          options: ["🧑‍💻 Innovador en tech", "🏛️ Gestor público digital", "🌾 Activista de conectividad rural", "🎓 Educador/a en brecha digital"],
+          effects: (choice) => {
+              const rolesMap = ["Innovador/a", "Gestor público", "Activista conectividad", "Educador/a"];
+              gameState.selectedRole = rolesMap[choice];
+              return `Has asumido el rol de ${gameState.selectedRole}. La responsabilidad empieza ahora.`;
+          }
+        },
+        { // escena 1: Exposición al shock (disrupción)
+          title: "ESCENA 2 · SHOCK SISTÉMICO",
+          narrative: "De repente, una disrupción masiva: hackeo a la infraestructura crítica del país. Automatización descontrolada excluye a miles. El presente ya es crisis. ¿Cómo reaccionas?",
+          voice: "Esto ya está pasando. No es futuro. Es presente. La brecha digital se convierte en fractura social.",
+          options: ["🔐 Intentar contener el daño con medidas técnicas", "📢 Organizar a la comunidad para presión colectiva", "😞 Paralizarme por la magnitud", "💡 Buscar una solución híbrida urgente"],
+          effects: (choice) => {
+              const reactions = ["Contención técnica", "Organización colectiva", "Parálisis", "Solución híbrida"];
+              gameState.crisisReaction = reactions[choice];
+              let noticia = "";
+              if(choice === 0) noticia = "📰 TITULAR: 'Hackeo al sistema de salud en Colombia afecta a 3 millones – expertos llaman a resiliencia tecnológica'";
+              else if(choice === 1) noticia = "📰 TITULAR: 'Comités digitales de base evitan colapso total en zonas apartadas – la unión marca la diferencia'";
+              else if(choice === 2) noticia = "📰 TITULAR: 'Inacción institucional profundiza brecha: el 62% de jóvenes sin acceso crítico a información'";
+              else noticia = "📰 TITULAR: 'Alianza público-privada logra restablecer conectividad rural tras ciberataque - innovación colaborativa'";
+              return `Reacción: ${gameState.crisisReaction}. ${noticia}`;
+          }
+        },
+        { // escena 2: Llamado a la acción (3 decisiones clave)
+          title: "ESCENA 3 · LLAMADO A LA ACCIÓN",
+          narrative: "El mundo se congela parcialmente. Una voz resuena: Tu decisión no es individual. Es parte de algo más grande. Frente al abismo digital, eliges:",
+          voice: "Corresponsabilidad: ¿Colaborar para construir?, ¿Protegerte del colapso?, ¿No hacer nada y observar?",
+          options: ["🤝 COLABORAR - Te unes a redes de innovación social", "🛡️ PROTEGERTE - Fortalecer tus capacidades individuales", "⏸️ NO HACER NADA - Esperar a que pase la tormenta"],
+          effects: (choice) => {
+              const actionMap = ["COLABORAR", "PROTEGERSE", "NO HACER NADA"];
+              gameState.finalDecisionN1 = actionMap[choice];
+              let tituloImpacto = "";
+              if(choice === 0) tituloImpacto = "🔹 'Comunas digitales: cooperativas tecnológicas florecen en Cali y Medellín – reducen brecha en un 40%'";
+              else if(choice === 1) tituloImpacto = "🔸 'Aislamiento tecnológico: aumenta la vulnerabilidad sistémica pese a capacitaciones individuales – se requiere acción colectiva'";
+              else tituloImpacto = "⬛ 'Inacción colectiva profundiza la exclusión digital: Colombia retrocede en el índice de innovación 2077'";
+              return `Decisión: ${gameState.finalDecisionN1}. ${tituloImpacto}`;
+          }
+        },
+        { // escena 3 del nivel 1: Interacción directa con elementos (según documento "escena 1 – interacción directa" variante)
+          title: "ESCENA 4 · SEMILLA DE TRANSFORMACIÓN",
+          narrative: "La crisis te ha mostrado una verdad. Ahora, antes de avanzar hacia los futuros posibles, conecta con tus motores internos. ¿Qué habilidades y valores guían tu visión? (Selecciona elementos interactivos)",
+          voice: "Responde con tu esencia: ¿Con qué habilidades construyes el mañana? ¿Qué valores consideras esenciales para Colombia 2077?",
+          options: null, // modo especial elementos flotantes pero para nivel1 cerramos y saltamos a nivel2
+          isTransition: true
+        }
+    ];
+
+    // CATALOGO habilidades y valores para nivel 2 (Futuros posibles)
+    const skillsCatalog = [
+        "🔧 Alfabetización Digital", "🤖 IA Ética", "🌐 Conectividad Comunitaria", 
+        "📊 Datos Abiertos", "⚡ Innovación Social", "🧠 Pensamiento Crítico Tecnológico"
+    ];
+    const valuesCatalog = [
+        "🤝 Equidad Digital", "🌱 Sostenibilidad", "🕊️ Corresponsabilidad", 
+        "✨ Diversidad Cognitiva", "⚖️ Justicia Algorítmica", "🏞️ Soberanía Tecnológica"
+    ];
+
+    // Referencias DOM
+    const storyTextEl = document.getElementById("storyText");
+    const voiceLineEl = document.getElementById("voiceLine");
+    const dynamicContainer = document.getElementById("dynamicContent");
+    const consequencesArea = document.getElementById("consequencesArea");
+    const resetBtn = document.getElementById("resetGameBtn");
+
+    let currentTypingTimeout = null;
+
+    function typeWriter(text, targetElement, speed = 20, callback) {
+        if (currentTypingTimeout) clearTimeout(currentTypingTimeout);
+        targetElement.innerHTML = "";
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                targetElement.innerHTML += text.charAt(i);
+                i++;
+                currentTypingTimeout = setTimeout(type, speed);
+            } else {
+                if (callback) callback();
+            }
+        }
+        type();
+    }
+
+    function displayNarrative(text, voiceText = null) {
+        typeWriter(text, storyTextEl, 15);
+        if (voiceText) {
+            typeWriter(voiceText, voiceLineEl, 12);
+        } else {
+            typeWriter("⚡ Sistema de guía...", voiceLineEl, 12);
+        }
+    }
+
+    // mostrar consecuencias con titular realista
+    function showConsequence(message) {
+        consequencesArea.style.display = "block";
+        consequencesArea.innerHTML = `📢 <strong>IMPACTO REGISTRADO · COLOMBIA 2077</strong><br>${message}`;
+        setTimeout(() => {
+            // desaparece suavemente después de 4 segundos pero mantenemos la última?
+        }, 5000);
+    }
+
+    // Actualizar interfaz según estado
+    function renderGame() {
+        if (gameState.ended) {
+            // Final personalizado basado en elecciones nivel 2 y nivel1
+            generateFinalMessage();
+            return;
+        }
+
+        if (gameState.level === 1) {
+            if (gameState.sceneIdx >= scenesLevel1.length) {
+                // transición al nivel 2
+                gameState.level = 2;
+                gameState.sceneIdx = 0;
+                renderGame();
+                return;
+            }
+            const scene = scenesLevel1[gameState.sceneIdx];
+            if (scene.options && !scene.isTransition) {
+                // escena normal con opciones
+                displayNarrative(scene.narrative, scene.voice);
+                // construir botones
+                let buttonsHtml = `<div class="choices-panel">`;
+                scene.options.forEach((opt, idx) => {
+                    buttonsHtml += `<button class="choice-btn" data-opt-index="${idx}">${opt}</button>`;
+                });
+                buttonsHtml += `</div>`;
+                dynamicContainer.innerHTML = buttonsHtml;
+                // agregar event listeners
+                document.querySelectorAll('.choice-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const idx = parseInt(btn.dataset.optIndex);
+                        const effectMsg = scene.effects(idx);
+                        showConsequence(effectMsg);
+                        // avanzar escena
+                        gameState.sceneIdx++;
+                        renderGame();
+                    });
+                });
+            } 
+            else if (scene.isTransition || !scene.options) {
+                // pantalla transición: mostramos elementos flotantes para elegir habilidades y valores (como puente)
+                // pero según diseño, el nivel1 termina lanzando un mini selector que alimentará nivel2.
+                displayNarrative(scene.narrative, scene.voice);
+                dynamicContainer.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 10px;"><span style="background:#002244; padding:6px 16px; border-radius:60px;">🌱 SELECCIONA TUS HERRAMIENTAS PARA EL FUTURO (mínimo 2 habilidades y 2 valores)</span></div>
+                    <div class="section-title">⚙️ HABILIDADES CLAVE</div>
+                    <div class="floating-elements" id="skillsContainer"></div>
+                    <div class="section-title">💎 VALORES ÉTICOS</div>
+                    <div class="floating-elements" id="valuesContainer"></div>
+                    <div class="choices-panel"><button class="choice-btn" id="confirmFutureBtn">✨ CONSTRUIR VISIÓN DE FUTURO ✨</button></div>
+                `;
+                const skillsDiv = document.getElementById("skillsContainer");
+                const valuesDiv = document.getElementById("valuesContainer");
+                gameState.habilidades = [];
+                gameState.valores = [];
+
+                skillsCatalog.forEach(skill => {
+                    const chip = document.createElement("div");
+                    chip.className = "skill-chip";
+                    chip.innerText = skill;
+                    chip.addEventListener("click", () => {
+                        if (chip.classList.contains("selected")) {
+                            chip.classList.remove("selected");
+                            gameState.habilidades = gameState.habilidades.filter(s => s !== skill);
+                        } else {
+                            chip.classList.add("selected");
+                            gameState.habilidades.push(skill);
+                        }
+                    });
+                    skillsDiv.appendChild(chip);
+                });
+                valuesCatalog.forEach(val => {
+                    const chip = document.createElement("div");
+                    chip.className = "value-chip";
+                    chip.innerText = val;
+                    chip.addEventListener("click", () => {
+                        if (chip.classList.contains("selected")) {
+                            chip.classList.remove("selected");
+                            gameState.valores = gameState.valores.filter(v => v !== val);
+                        } else {
+                            chip.classList.add("selected");
+                            gameState.valores.push(val);
+                        }
+                    });
+                    valuesDiv.appendChild(chip);
+                });
+
+                const confirmBtn = document.getElementById("confirmFutureBtn");
+                confirmBtn.addEventListener("click", () => {
+                    if (gameState.habilidades.length === 0 || gameState.valores.length === 0) {
+                        showConsequence("⚠️ Debes seleccionar al menos una habilidad y un valor para construir el futuro.");
+                        return;
+                    }
+                    showConsequence("✅ Has sembrado las bases para un nuevo porvenir. Transición al nivel 'Futuros Posibles'.");
+                    gameState.level = 2;
+                    gameState.sceneIdx = 0; // inicio nivel 2
+                    renderGame();
+                });
+            }
+        } 
+        else if (gameState.level === 2) {
+            // Nivel 2: futuros posibles – interacción con elementos flotantes ya seleccionaron habilidades y valores en la transición.
+            // Pero podemos permitir que el usuario ajuste e incluso ver mensaje personalizado final.
+            displayNarrative(
+                "Has llegado a la Cámara de los Futuros. Las decisiones colectivas e individuales moldean el mañana. Aquí tus habilidades y valores se fusionan con la corresponsabilidad digital. ¿Estás listo para visualizar tu impacto?",
+                "Ahora consolidaremos tu visión de Colombia 2077. Confirma las herramientas que activaste."
+            );
+            // mostrar nuevamente habilidades y valores seleccionados, con posibilidad de modificar
+            dynamicContainer.innerHTML = `
+                <div class="section-title">🔮 TUS HABILIDADES PARA TRANSFORMAR</div>
+                <div class="floating-elements" id="finalSkillsList"></div>
+                <div class="section-title">⭐ TUS VALORES RECTORES</div>
+                <div class="floating-elements" id="finalValuesList"></div>
+                <div class="choices-panel"><button class="choice-btn" id="finalizeVisionBtn">📡 GENERAR MI VISIÓN DEL FUTURO 📡</button></div>
+                <div class="choices-panel"><button class="choice-btn" id="modifySelectionBtn">🔄 MODIFICAR HABILIDADES/VALORES</button></div>
+            `;
+
+            function refreshSelectedDisplays() {
+                const skillsContainerFinal = document.getElementById("finalSkillsList");
+                const valuesContainerFinal = document.getElementById("finalValuesList");
+                if (skillsContainerFinal && valuesContainerFinal) {
+                    skillsContainerFinal.innerHTML = "";
+                    valuesContainerFinal.innerHTML = "";
+                    gameState.habilidades.forEach(h => {
+                        let badge = document.createElement("div");
+                        badge.className = "skill-chip selected";
+                        badge.innerText = h;
+                        badge.style.cursor = "default";
+                        skillsContainerFinal.appendChild(badge);
+                    });
+                    gameState.valores.forEach(v => {
+                        let badge = document.createElement("div");
+                        badge.className = "value-chip selected";
+                        badge.innerText = v;
+                        badge.style.cursor = "default";
+                        valuesContainerFinal.appendChild(badge);
+                    });
+                    if(gameState.habilidades.length===0) skillsContainerFinal.innerHTML = "<span style='color:gray'>No hay habilidades seleccionadas</span>";
+                    if(gameState.valores.length===0) valuesContainerFinal.innerHTML = "<span style='color:gray'>No hay valores seleccionados</span>";
+                }
+            }
+
+            refreshSelectedDisplays();
+
+            document.getElementById("modifySelectionBtn")?.addEventListener("click", () => {
+                // Reiniciamos a selector expandido
+                dynamicContainer.innerHTML = `
+                    <div class="section-title">🛠️ EDITA TUS HERRAMIENTAS</div>
+                    <div class="floating-elements" id="editSkillsContainer"></div>
+                    <div class="section-title">💎 EDITA TUS VALORES</div>
+                    <div class="floating-elements" id="editValuesContainer"></div>
+                    <div class="choices-panel"><button class="choice-btn" id="saveEditBtn">💾 GUARDAR CAMBIOS</button></div>
+                `;
+                const editSkillsDiv = document.getElementById("editSkillsContainer");
+                const editValuesDiv = document.getElementById("editValuesContainer");
+                const tempSkills = [...gameState.habilidades];
+                const tempValues = [...gameState.valores];
+                skillsCatalog.forEach(skill => {
+                    const chip = document.createElement("div");
+                    chip.className = "skill-chip" + (tempSkills.includes(skill) ? " selected" : "");
+                    chip.innerText = skill;
+                    chip.addEventListener("click", () => {
+                        if (chip.classList.contains("selected")) {
+                            chip.classList.remove("selected");
+                            const idx = tempSkills.indexOf(skill);
+                            if (idx !== -1) tempSkills.splice(idx,1);
+                        } else {
+                            chip.classList.add("selected");
+                            tempSkills.push(skill);
+                        }
+                    });
+                    editSkillsDiv.appendChild(chip);
+                });
+                valuesCatalog.forEach(val => {
+                    const chip = document.createElement("div");
+                    chip.className = "value-chip" + (tempValues.includes(val) ? " selected" : "");
+                    chip.innerText = val;
+                    chip.addEventListener("click", () => {
+                        if (chip.classList.contains("selected")) {
+                            chip.classList.remove("selected");
+                            const idx = tempValues.indexOf(val);
+                            if (idx !== -1) tempValues.splice(idx,1);
+                        } else {
+                            chip.classList.add("selected");
+                            tempValues.push(val);
+                        }
+                    });
+                    editValuesDiv.appendChild(chip);
+                });
+                document.getElementById("saveEditBtn").addEventListener("click", () => {
+                    if(tempSkills.length === 0 || tempValues.length === 0) {
+                        showConsequence("Debes mantener al menos una habilidad y un valor para moldear futuro.");
+                        return;
+                    }
+                    gameState.habilidades = [...tempSkills];
+                    gameState.valores = [...tempValues];
+                    showConsequence("✔️ Perfil actualizado. Vuelves a la cámara de futuros.");
+                    renderGame();
+                });
+            });
+
+            document.getElementById("finalizeVisionBtn")?.addEventListener("click", () => {
+                if (gameState.habilidades.length === 0 || gameState.valores.length === 0) {
+                    showConsequence("No has definido tus pilares. Modifica o selecciona algo.");
+                    return;
+                }
+                gameState.ended = true;
+                renderGame();
+            });
+        }
+    }
+
+    function generateFinalMessage() {
+        let rol = gameState.selectedRole || "Ciudadano digital";
+        let accionColectiva = gameState.finalDecisionN1 || "SIN DECISIÓN REGISTRADA";
+        let habilidadesStr = gameState.habilidades.slice(0,3).join(", ");
+        let valoresStr = gameState.valores.slice(0,3).join(", ");
+        
+        let prognosis = "";
+        if (accionColectiva === "COLABORAR" && gameState.habilidades.length >= 2) {
+            prognosis = "✨ VISIÓN: Colombia 2077 florece como potencia de innovación social inclusiva. Las brechas digitales se convierten en memoria histórica. Emerge una sociedad corresponsable donde cada joven es arquitecto del cambio.";
+        } else if (accionColectiva === "PROTEGERSE") {
+            prognosis = "⚠️ VISIÓN: Un país dual, con islas de excelencia tecnológica pero fracturas profundas. La corresponsabilidad sigue siendo un desafío; se requieren más puentes colectivos.";
+        } else if (accionColectiva === "NO HACER NADA") {
+            prognosis = "🌑 VISIÓN: La inercia institucional ahonda la exclusión. Colombia enfrenta un invierno digital, pero aún hay semillas que pueden germinar si decidimos despertar.";
+        } else {
+            prognosis = "🌀 VISIÓN AMBIGUA: La mezcla de acciones define un futuro incierto. La reflexión es el primer motor del cambio. Tu huella digital puede transformar realidades.";
+        }
+        
+        let customMsg = `
+        <div style="text-align:center; margin: 1rem; background: radial-gradient(circle, #132c42, #010a1a); padding: 1.5rem; border-radius: 40px; border: 1px solid cyan;">
+            <h2 style="color:#ffd966;">🌎 COLOMBIA 2077 · INFORME DE CORRESPONSABILIDAD</h2>
+            <p style="font-size:1.2rem;"><strong>Rol inicial:</strong> ${rol}</p>
+            <p><strong>Respuesta ante disrupción:</strong> ${gameState.crisisReaction || "Reflexión activa"}</p>
+            <p><strong>Decisión de acción colectiva:</strong> ${accionColectiva}</p>
+            <p><strong>Habilidades sembradas:</strong> ${habilidadesStr || "Ninguna"} &nbsp;|&nbsp; <strong>Valores:</strong> ${valoresStr || "Ninguno"}</p>
+            <div style="background:#021a2b; border-radius: 32px; margin-top: 20px; padding: 16px;">
+                📡 ${prognosis}
+            </div>
+            <hr style="border-color:cyan; margin: 16px;">
+            <p style="font-style:italic;">"La tecnología no es neutral: cada decisión colectiva teje el futuro. Colombia eres tú."</p>
+            <button id="restartFromEndBtn" class="choice-btn" style="margin-top:20px;">🔄 REINICIAR VIAJE</button>
+        </div>
+        `;
+        dynamicContainer.innerHTML = customMsg;
+        storyTextEl.innerHTML = "Tu legado ha sido registrado en la memoria colectiva de Colombia 2077. Eres parte del cambio.";
+        voiceLineEl.innerHTML = "Narración final: El futuro es un acto de responsabilidad compartida. Construyamos juntos.";
+        consequencesArea.style.display = "none";
+        document.getElementById("restartFromEndBtn")?.addEventListener("click", () => {
+            resetFullGame();
+        });
+    }
+
+    function resetFullGame() {
+        gameState = {
+            level: 1,
+            sceneIdx: 0,
+            selectedRole: null,
+            crisisReaction: null,
+            finalDecisionN1: null,
+            habilidades: [],
+            valores: [],
+            ended: false
+        };
+        consequencesArea.style.display = "none";
+        renderGame();
+    }
+
+    resetBtn.addEventListener("click", resetFullGame);
+    
+    // Inicializar
+    renderGame();
+</script>
+</body>
+</html>
